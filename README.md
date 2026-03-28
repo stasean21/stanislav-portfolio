@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stanislav Portfolio
 
-## Getting Started
+Локальный Next.js-проект для лендинга и админки портфолио.
 
-First, run the development server:
+## Локальный запуск
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Открыть:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `http://localhost:3000`
+- `http://localhost:3000/admin`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Подготовка под Supabase и Cloudinary
 
-## Learn More
+В проект уже добавлены:
 
-To learn more about Next.js, take a look at the following resources:
+- `.env.example`
+- [`lib/env.ts`](./lib/env.ts)
+- [`lib/supabase-config.ts`](./lib/supabase-config.ts)
+- [`lib/cloudinary-config.ts`](./lib/cloudinary-config.ts)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Создай `.env.local`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Скопируй шаблон:
 
-## Deploy on Vercel
+```bash
+cp .env.example .env.local
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Заполни значения в `.env.local`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Что брать из Supabase
+
+В Supabase открой:
+
+`Project Settings` → `API`
+
+Нужны поля:
+
+- `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
+- `anon public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `service_role` key → `SUPABASE_SERVICE_ROLE_KEY`
+
+Важно:
+
+- `NEXT_PUBLIC_*` можно использовать на клиенте
+- `SUPABASE_SERVICE_ROLE_KEY` только на сервере, никогда не выводить в браузер
+
+### 3. Что брать из Cloudinary
+
+В Cloudinary открой:
+
+`Dashboard`
+
+Нужны поля:
+
+- `Cloud name` → `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`
+- unsigned upload preset → `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET`
+- `API Key` → `CLOUDINARY_API_KEY`
+- `API Secret` → `CLOUDINARY_API_SECRET`
+
+Если хочешь загружать файлы без серверной подписи, создай unsigned preset:
+
+`Settings` → `Upload` → `Upload presets`
+
+И запиши его в:
+
+- `CLOUDINARY_UPLOAD_PRESET`
+
+### 4. Установка SDK
+
+Когда будешь готов подключать реальные запросы, установи пакеты:
+
+```bash
+npm install @supabase/supabase-js cloudinary
+```
+
+### 5. Как использовать в коде
+
+Для чтения конфигурации:
+
+```ts
+import { getSupabaseBrowserConfig, getSupabaseServerConfig } from "@/lib/supabase-config";
+import { getCloudinaryBrowserConfig, getCloudinaryServerConfig } from "@/lib/cloudinary-config";
+```
+
+Пример:
+
+```ts
+const supabase = getSupabaseBrowserConfig();
+const cloudinary = getCloudinaryServerConfig();
+```
+
+## Рекомендуемая схема дальше
+
+### Supabase
+
+Хранить:
+
+- тексты лендинга
+- настройки админки
+- список работ
+- ссылки на изображения и видео
+- порядок карточек
+
+### Cloudinary
+
+Хранить:
+
+- изображения портфолио
+- видео
+- превью
+
+## Следующий практический шаг
+
+После заполнения `.env.local` я могу сразу сделать:
+
+1. серверные route handlers для загрузки в Cloudinary
+2. сохранение контента из `/admin` в Supabase вместо `localStorage`
+3. базовую схему таблиц Supabase
