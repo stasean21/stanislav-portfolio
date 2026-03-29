@@ -33,11 +33,7 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  background:
-    radial-gradient(circle at 0% 0%, rgba(255, 145, 64, 0.18), transparent 22%),
-    radial-gradient(circle at 100% 100%, rgba(255, 124, 48, 0.16), transparent 24%),
-    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.04), transparent 30%),
-    linear-gradient(180deg, #26211f 0%, #171717 40%, #1d1715 100%);
+  background: #111111;
   font-family: var(--font-sans);
   letter-spacing: 0.02em;
 }
@@ -118,11 +114,11 @@ select:focus {
 }
 
 .warm-glow-left {
-  background: radial-gradient(circle at left center, var(--warm-glow), transparent 28%);
+  background: none;
 }
 
 .warm-glow-right {
-  background: radial-gradient(circle at right center, var(--warm-glow), transparent 28%);
+  background: none;
 }
 
 .topbar,
@@ -153,9 +149,9 @@ select:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 20px;
   margin-bottom: 26px;
-  padding: 12px 16px;
+  padding: 14px 28px;
   border-radius: 999px;
   backdrop-filter: blur(16px);
 }
@@ -174,20 +170,26 @@ select:focus {
 .brand {
   font-size: 0.98rem;
   letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .topbar-nav {
   display: flex;
-  gap: 10px;
+  gap: 34px;
   align-items: center;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.1em;
   font-size: 0.74rem;
   color: #bdbdbd;
   flex-wrap: wrap;
   justify-content: center;
-  flex: 1 1 auto;
+  flex: 1 1 720px;
+  min-width: 0;
+}
+
+.topbar-nav a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .topbar-nav a.is-active,
@@ -214,12 +216,32 @@ select:focus {
 .topbar-button,
 .action-button {
   border: 1px solid rgba(255, 255, 255, 0.14);
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .topbar-button,
 .action-button:not(.action-button--primary),
 .text-button {
   background: rgba(255, 255, 255, 0.03);
+}
+
+.topbar-button:hover {
+  color: #edfff1;
+  border-color: rgba(83, 255, 117, 0.92);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(67, 255, 111, 0.24), rgba(15, 24, 15, 0.92) 72%),
+    linear-gradient(180deg, rgba(29, 48, 29, 0.96), rgba(7, 10, 7, 0.98));
+  box-shadow:
+    0 0 12px rgba(38, 255, 77, 0.45),
+    0 0 28px rgba(38, 255, 77, 0.38),
+    0 0 54px rgba(38, 255, 77, 0.24),
+    inset 0 0 18px rgba(110, 255, 141, 0.22);
+  transform: translateY(-1px);
 }
 
 .action-button--primary,
@@ -231,9 +253,17 @@ select:focus {
 
 .hero-board {
   display: grid;
-  grid-template-columns: minmax(320px, 0.78fr) minmax(0, 1.22fr);
-  gap: 24px;
-  align-items: start;
+  grid-template-columns: minmax(360px, 0.85fr) minmax(0, 1.15fr);
+  gap: 0;
+  align-items: stretch;
+  border-radius: 44px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 24px 60px rgba(0, 0, 0, 0.36),
+    0 0 24px var(--silver-glow);
 }
 
 .profile-chip,
@@ -245,22 +275,24 @@ select:focus {
 
 .profile-chip {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
   align-items: center;
   justify-content: center;
-  padding: 22px;
+  padding: 40px 26px;
   overflow: hidden;
+  min-height: 280px;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .avatar-card {
-  width: 220px;
-  min-width: 220px;
-  aspect-ratio: 1.7 / 1;
-  border-radius: 36px;
-  padding: 10px;
-  background: linear-gradient(180deg, #efefef, #a7a7a7);
-  box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.5), 0 0 28px rgba(255, 255, 255, 0.12);
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: flex-end;
 }
 
 .avatar-inner {
@@ -277,10 +309,11 @@ select:focus {
 .profile-copy h1 {
   margin: 0;
   max-width: 100%;
-  font-size: clamp(2rem, 3vw, 3rem);
+  font-size: clamp(2.45rem, 3vw, 3.5rem);
   line-height: 0.94;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 
 .profile-copy p {
@@ -314,7 +347,14 @@ select:focus {
 }
 
 .hero-main-card {
-  padding: 28px 30px;
+  padding: 36px 32px;
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.05), transparent 28%),
+    linear-gradient(180deg, rgba(18, 18, 18, 0.96), rgba(0, 0, 0, 0.98));
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
 }
 
 .hero-main-card__top,
@@ -363,9 +403,9 @@ select:focus {
 .hero-main-card h2,
 .wide-card h3 {
   margin: 18px 0 0;
-  font-size: clamp(2.2rem, 4.1vw, 4rem);
-  line-height: 0.96;
-  max-width: 9ch;
+  font-size: clamp(2rem, 3.7vw, 3.6rem);
+  line-height: 1;
+  max-width: 10ch;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -881,11 +921,12 @@ select:focus {
 
 @media (max-width: 1100px) {
   .topbar {
-    padding: 12px 14px;
+    gap: 14px;
+    padding: 12px 18px;
   }
 
   .topbar-nav {
-    gap: 8px 14px;
+    gap: 12px 22px;
   }
 
   .hero-board,
@@ -904,6 +945,18 @@ select:focus {
   .mosaic-card,
   .wide-card {
     width: 100%;
+  }
+
+  .profile-chip {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 20px;
+    min-height: 0;
+    padding: 22px;
+  }
+
+  .avatar-card {
+    width: 220px;
+    min-width: 220px;
   }
 
   .mosaic-card--tall {
