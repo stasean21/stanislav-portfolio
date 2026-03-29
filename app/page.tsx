@@ -209,8 +209,6 @@ export default function Home() {
 
       <main className="board-page">
         <div className="background-grain" aria-hidden="true" />
-        <div className="warm-glow warm-glow-left" aria-hidden="true" />
-        <div className="warm-glow warm-glow-right" aria-hidden="true" />
 
         <header className="topbar">
           <a className="brand" href="#top">
@@ -237,7 +235,15 @@ export default function Home() {
         <section className="hero-board" id="top">
           <div className="profile-chip reveal-card">
             <div className="avatar-card">
-              <div className="avatar-inner">{content.profile.initials}</div>
+              {content.profile.avatarUrl ? (
+                <img
+                  src={content.profile.avatarUrl}
+                  alt={content.profile.name}
+                  style={{ width: "100%", objectFit: "contain", objectPosition: "bottom center", display: "block" }}
+                />
+              ) : (
+                <div className="avatar-inner">{content.profile.initials}</div>
+              )}
             </div>
 
             <div className="profile-copy">
