@@ -18,7 +18,6 @@ export default function Home() {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [videoIndex, setVideoIndex] = useState(0);
   const [videoOpen, setVideoOpen] = useState(false);
-  const [countersStarted, setCountersStarted] = useState(false);
   const [counterValues, setCounterValues] = useState(content.stats.map(() => 0));
   const [formSent, setFormSent] = useState(false);
   const [galleryPaused, setGalleryPaused] = useState(false);
@@ -67,51 +66,43 @@ export default function Home() {
   }, [content.navigation.items]);
 
   useEffect(() => {
-    const aboutSection = document.getElementById("about");
-    if (!aboutSection) {
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setCountersStarted(true);
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.35 }
-    );
-
-    observer.observe(aboutSection);
-    return () => observer.disconnect();
-  }, [content.showcase]);
-
-  useEffect(() => {
-    if (!countersStarted) {
-      return undefined;
-    }
-
     const duration = 1400;
-    const start = performance.now();
+    const restartDelay = 10000;
+    let animationFrameId = 0;
+    let restartTimeoutId: number | undefined;
 
-    const animate = (timestamp: number) => {
-      const progress = Math.min((timestamp - start) / duration, 1);
-      setCounterValues(
-        content.stats.map((item) =>
-          item.value >= 1000 ? Math.floor(item.value * progress) : Math.round(item.value * progress)
-        )
-      );
+    const animateCounters = () => {
+      const start = performance.now();
+      setCounterValues(content.stats.map(() => 0));
 
-      if (progress < 1) {
-        window.requestAnimationFrame(animate);
-      }
+      const animate = (timestamp: number) => {
+        const progress = Math.min((timestamp - start) / duration, 1);
+        setCounterValues(
+          content.stats.map((item) =>
+            item.value >= 1000 ? Math.floor(item.value * progress) : Math.round(item.value * progress)
+          )
+        );
+
+        if (progress < 1) {
+          animationFrameId = window.requestAnimationFrame(animate);
+          return;
+        }
+
+        restartTimeoutId = window.setTimeout(animateCounters, restartDelay);
+      };
+
+      animationFrameId = window.requestAnimationFrame(animate);
     };
 
-    window.requestAnimationFrame(animate);
-    return undefined;
-  }, [countersStarted, content.stats]);
+    animateCounters();
+
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+      if (restartTimeoutId !== undefined) {
+        window.clearTimeout(restartTimeoutId);
+      }
+    };
+  }, [content.stats]);
 
   useEffect(() => {
     if (!galleryOpen && !videoOpen) {
@@ -209,8 +200,6 @@ export default function Home() {
 
       <main className="board-page">
         <div className="background-grain" aria-hidden="true" />
-        <div className="warm-glow warm-glow-left" aria-hidden="true" />
-        <div className="warm-glow warm-glow-right" aria-hidden="true" />
 
         <header className="topbar">
           <a className="brand" href="#top">
@@ -235,53 +224,67 @@ export default function Home() {
         </header>
 
         <section className="hero-board" id="top">
-          <div className="profile-chip reveal-card">
-            <div className="avatar-card">
-              <div className="avatar-inner">{content.profile.initials}</div>
+          <div className="hero-shell reveal-card">
+            <div className="hero-portrait">
+              <div className="hero-portrait__media">
+                {content.profile.avatarUrl ? (
+                  <img
+                    src={content.profile.avatarUrl}
+                    alt={content.profile.name}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
+                      objectPosition: "center bottom",
+                      display: "block",
+                    }}
+                  />
+                ) : (
+                  <div className="avatar-inner">{content.profile.initials}</div>
+                )}
+              </div>
             </div>
 
-            <div className="profile-copy">
-              <h1>{content.profile.name}</h1>
-              <p>{content.profile.subtitle}</p>
-              <span className="status-dot">{content.profile.status}</span>
-            </div>
-          </div>
+            <div className="hero-main-card">
+              <div className="hero-main-card__top">
+                <span className="eyebrow">{content.hero.eyebrow}</span>
+                <span className="platform-inline">{content.hero.platformsText}</span>
+              </div>
 
-          <div className="hero-main-card reveal-card">
-            <div className="hero-main-card__top">
-              <span className="eyebrow">{content.hero.eyebrow}</span>
-              <span className="platform-inline">{content.hero.platformsText}</span>
-            </div>
+              <h1 className="hero-main-name">Станислав Мунтяну</h1>
 
-            <div className="type-line">
-              <span>{typedText}</span>
-              <i />
-            </div>
+              <div className="hero-content-panel">
+                <div className="type-line">
+                  <span>{typedText}</span>
+                  <i />
+                </div>
 
-            <h2>{content.hero.heading}</h2>
+                <h2>{content.hero.heading}</h2>
 
-            <ul className="green-list">
-              {content.hero.bullets.map((bullet) => (
-                <li key={bullet}>{bullet}</li>
-              ))}
-            </ul>
+                <ul className="green-list">
+                  {content.hero.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
 
-            <div className="hero-actions">
-              <a className="action-button action-button--primary" href="#infographics">
-                {content.hero.primaryCta}
-              </a>
-              <a className="action-button" href="#contact">
-                {content.hero.secondaryCta}
-              </a>
-            </div>
+                <div className="hero-actions">
+                  <a className="action-button action-button--primary" href="#infographics">
+                    {content.hero.primaryCta}
+                  </a>
+                  <a className="action-button" href="#contact">
+                    {content.hero.secondaryCta}
+                  </a>
+                </div>
+              </div>
 
-            <div className="stat-row">
-              {content.stats.map((item, index) => (
-                <article key={item.label} className="stat-chip">
-                  <strong>{formatCounter(counterValues[index] ?? 0, item.suffix)}</strong>
-                  <span>{item.label}</span>
-                </article>
-              ))}
+              <div className="stat-row">
+                {content.stats.map((item, index) => (
+                  <article key={item.label} className="stat-chip">
+                    <strong>{formatCounter(counterValues[index] ?? 0, item.suffix)}</strong>
+                    <span>{item.label}</span>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
