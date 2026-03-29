@@ -367,7 +367,7 @@ const handleSave = async () => {
               <label className="admin-grid__wide">
                 <span>Специализации для печати, по одной на строку</span>
                 <textarea
-                  rows={4}
+                  style={{ minHeight: "190px" }}
                   value={arrayToLines(content.hero.specializations)}
                   onChange={(event) =>
                     updateContent((current) => {
