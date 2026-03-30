@@ -222,8 +222,7 @@ export default function Home() {
             {content.navigation.ctaLabel}
           </a>
         </header>
-
-        <section className="hero-board" id="top">
+    <section className="hero-board" id="top">
           <div className="hero-shell reveal-card">
             <div className="hero-portrait">
               <div className="hero-portrait__media">
@@ -288,8 +287,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <section className="mosaic-grid" id="about">
+    <section className="mosaic-grid" id="about">
           {content.showcase.map((card) => (
             <article
               key={`${card.kicker}-${card.title}`}
@@ -476,6 +474,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+
       </main>
 
       {galleryOpen && currentWork ? (
