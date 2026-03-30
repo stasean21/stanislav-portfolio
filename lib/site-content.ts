@@ -54,6 +54,7 @@ export type SiteContent = {
     subtitle: string;
     status: string;
     initials: string;
+    avatarUrl?: string;
   };
   hero: {
     eyebrow: string;
@@ -102,7 +103,7 @@ export const SITE_CONTENT_STORAGE_KEY = "stanislav-portfolio-content";
 
 export const defaultSiteContent: SiteContent = {
   navigation: {
-    brand: "STANISLAV",
+    brand: "Stanislav",
     ctaLabel: "Связаться",
     items: [
       { id: "about", label: "Обо мне" },
@@ -116,6 +117,7 @@ export const defaultSiteContent: SiteContent = {
     subtitle: "Инфографика для маркетплейсов и AI-продакшн",
     status: "Открыт к проектам",
     initials: "ST",
+    avatarUrl: "",
   },
   hero: {
     eyebrow: "Портфолио",
@@ -281,6 +283,30 @@ export const defaultSiteContent: SiteContent = {
     images: [],
   },
 };
+
+export async function loadContentFromServer(): Promise<SiteContent> {
+  try {
+    const response = await fetch("/api/content");
+    if (!response.ok) throw new Error("Server error");
+    const raw = await response.json();
+    // если в базе пусто — вернуть дефолт
+    if (!raw || Object.keys(raw).length === 0) {
+      return cloneSiteContent(defaultSiteContent);
+    }
+    return normalizeContent(raw);
+  } catch {
+    return readStoredSiteContent(); // fallback на localStorage
+  }
+}
+
+export async function saveContentToServer(content: SiteContent): Promise<void> {
+  await fetch("/api/content", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(content),
+  });
+  writeStoredSiteContent(content); // дублируем в localStorage как кэш
+}
 
 export function cloneSiteContent(content: SiteContent): SiteContent {
   return JSON.parse(JSON.stringify(content)) as SiteContent;

@@ -15,6 +15,7 @@ import {
   clearStoredSiteContent,
   readStoredSiteContent,
   writeStoredSiteContent,
+  saveContentToServer,
 } from "@/lib/use-site-content";
 
 function linesToArray(value: string) {
@@ -90,11 +91,12 @@ export default function AdminPage() {
     setSaved(false);
   };
 
-  const handleSave = () => {
-    writeStoredSiteContent(content);
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 2200);
-  };
+const handleSave = async () => {
+  await saveContentToServer(content);
+  writeStoredSiteContent(content);
+  setSaved(true);
+  window.setTimeout(() => setSaved(false), 2200);
+};
 
   const handleReset = () => {
     clearStoredSiteContent();
@@ -311,6 +313,45 @@ export default function AdminPage() {
                 />
               </label>
               <label className="admin-grid__wide">
+                <span>Фото профиля (URL с Cloudinary)</span>
+                <input
+                  type="text"
+                  placeholder="https://res.cloudinary.com/..."
+                  value={content.profile.avatarUrl ?? ""}
+                  onChange={(event) =>
+                    updateContent((current) => {
+                      current.profile.avatarUrl = event.target.value;
+                      return current;
+                    })
+                  }
+                />
+              </label>
+              <div className="admin-grid__wide admin-upload">
+                <span className="admin-card span">Или загрузить фото профиля</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    const { uploadUrl, uploadPreset } = getCloudinaryBrowserConfig();
+                    if (!uploadUrl || !uploadPreset) return;
+                    const formData = new FormData();
+                    formData.append("file", file);
+                    formData.append("upload_preset", uploadPreset);
+                    const response = await fetch(uploadUrl, { method: "POST", body: formData });
+                    const result = await response.json();
+                    if (result.secure_url) {
+                      updateContent((current) => {
+                        current.profile.avatarUrl = result.secure_url;
+                        return current;
+                      });
+                    }
+                    event.target.value = "";
+                  }}
+                />
+              </div>
+              <label className="admin-grid__wide">
                 <span>Заголовок Hero</span>
                 <textarea
                   rows={3}
@@ -326,7 +367,7 @@ export default function AdminPage() {
               <label className="admin-grid__wide">
                 <span>Специализации для печати, по одной на строку</span>
                 <textarea
-                  rows={4}
+                  style={{ minHeight: "190px" }}
                   value={arrayToLines(content.hero.specializations)}
                   onChange={(event) =>
                     updateContent((current) => {
